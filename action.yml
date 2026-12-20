@@ -89,15 +89,16 @@ runs:
       shell: bash
       env:
         # pin:begin (written by scripts/pin.mjs; do not edit by hand)
-        DARKNODE_SCANNER_SHA: f5776cd4bf8e1c08588c9084454110e42a47a537
+        DARKNODE_SCANNER_SHA: 7525a7802f4fa71cb0692839c3008af59c4c52e3
         DARKNODE_SCANNER_SUMS: |
-          0b8964e7642eed9ba64d279d53e38d1f32852f723f942c29b4ec5086311e2b3e  codescan/rules.js
+          95fdc106f87eb5ac12adc26e066e0ebe2e5362032ec29c01f9ac6dfafcd368e8  codescan/rules.js
           73db7b22871e534f41bac3bf3574c25d44be9ef8e10b7c133db7a940ef83756e  codescan/taint-js.js
           c02ae8c891adb85c88702b38479dd1a162b191f11adb426aed5a95499d771510  codescan/baseline.js
           b525bc51e0ee23c7aca3af69c6d33acb8775fa3d98b30d2caf33888eadf3f03c  codescan/github.js
           4180c01dbcbd6970ac492ed7f0541825ba5c77da145d17619f6a244f9d2f5e89  codescan/cli.mjs
           795a484f73e4296f3018b0bf888275b09281da1f165d6acbe521863a7558a1a0  core/secret-detectors.js
           ff037c2d825a310aa34a21a8223b1c52facf1692b97f26c2fe975731da87e05d  core/lockfiles.js
+          0de45363f2151a0d3012dc6eeeb2e691fbbed1d93c6260156a862daf20588adc  core/osv-malicious.js
         # pin:end
       run: |
         set -euo pipefail
