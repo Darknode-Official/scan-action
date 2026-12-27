@@ -3,7 +3,7 @@
 Runs the Darknode code scanner on every pull request and fails the check only when the change adds a **new** high or critical finding. Findings that were already in the code do not block anyone, so the check can be required from day one.
 
 ```yaml
-- uses: Darknode-Official/scan-action@v1
+- uses: Darknode-Official/scan-action@7f45069d1eaf1a9192a36ade69fc7246c62e4c58
 ```
 
 - Leaked secrets, risky code (with taint tracking from untrusted input to dangerous calls in JavaScript and TypeScript) and known-vulnerable pinned dependencies.
@@ -33,7 +33,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: Darknode-Official/scan-action@v1
+      - uses: Darknode-Official/scan-action@7f45069d1eaf1a9192a36ade69fc7246c62e4c58
 ```
 
 That is the whole setup. The default checkout (one commit) is enough: the action fetches the base commit it compares with. In a private repository checked out with `persist-credentials: false`, that fetch has no credentials, so check out with `fetch-depth: 0` instead.
@@ -47,7 +47,7 @@ permissions:
   contents: read
 
 # ...
-      - uses: Darknode-Official/scan-action@v1
+      - uses: Darknode-Official/scan-action@7f45069d1eaf1a9192a36ade69fc7246c62e4c58
         with:
           sarif: false
 ```
@@ -152,7 +152,7 @@ None of your code. The scanner is a Node.js program that reads your files on the
 | Your repository's `origin` on GitHub | `git fetch` of the base commit | In diff mode, when the checkout does not already contain it |
 | GitHub code scanning, in your own repository | The SARIF file: rule IDs, messages and file locations | When `sarif` is `true` |
 
-Nothing is sent to Darknode: no telemetry, no account and no API key. Secret values are masked (only the last four characters are kept) in the log, the summary and the SARIF.
+Nothing is sent to Darknode: no telemetry, no account and no API key. Secret values are masked (the first and last four characters are kept; for values of ten characters or fewer, only the first two) in the log, the summary and the SARIF.
 
 ## Code scanning
 
@@ -163,23 +163,25 @@ Nothing is sent to Darknode: no telemetry, no account and no API key. Secret val
 
 ## How the scanner is pinned
 
-The scanner itself lives in [Darknode-Official/darknode-web](https://github.com/Darknode-Official/darknode-web) (`public/js/codescan/`) and is the same engine as the Code Scanner on darknode.ai. Each release of this action pins one immutable darknode-web commit and the SHA-256 of every scanner file in `action.yml`. At run time the action downloads those files at that commit and checks each hash before running anything; if a single byte differs, the step fails and the scanner does not run.
+The scanner itself lives in [Darknode-Official/darknode-web](https://github.com/Darknode-Official/darknode-web) (`public/js/codescan/`) and is the same engine as the Code Scanner on darknode.ai. Each version of this action pins one immutable darknode-web commit and the SHA-256 of every scanner file in `action.yml`. At run time the action downloads those files at that commit and checks each hash before running anything; if a single byte differs, the step fails and the scanner does not run.
 
-`@v1` moves to the newest `v1.x.y` release. To freeze the action and the scanner completely, pin the action to a full commit SHA instead:
+This action has no tagged releases yet, so there is no `@v1` to use. Pin it to a full commit SHA, as in the examples above; that freezes the action and the scanner completely:
 
 ```yaml
-- uses: Darknode-Official/scan-action@<full commit SHA> # v1.x.y
+- uses: Darknode-Official/scan-action@<full commit SHA>
 ```
+
+To update, replace the SHA with a newer commit from this repository's `main`.
 
 Every third-party action this action uses is also pinned to a full commit SHA.
 
 ### Re-pinning (maintainers)
 
 ```sh
-node scripts/pin.mjs <darknode-web commit SHA>
+node scripts/pin.mjs <darknode-web commit SHA, branch or tag>
 ```
 
-The script refuses commits that are not on darknode-web's `main`, reads the file list (`SCANNER_FILES`) from `public/js/codescan/ci.js` at that commit, downloads each file, and rewrites the pin block in `action.yml`. Open a pull request with the result; the self-test workflow runs the new pin against the fixtures in `selftest/`.
+The script resolves the argument to a full commit SHA, refuses commits that are not on darknode-web's `main`, reads the file list (`SCANNER_FILES`) from `public/js/codescan/ci.js` at that commit, downloads each file, and rewrites the pin block in `action.yml`. Open a pull request with the result; the self-test workflow runs the new pin against the fixtures in `selftest/`.
 
 ## Licence
 
